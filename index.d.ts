@@ -40,7 +40,7 @@ export interface MemcheckOptions {
 /**
 Run a scenario function multiple times and detect memory leaks by monitoring heap growth.
 
-@param scenario - An async function that performs the operation to test.
+@param scenario - A synchronous or asynchronous function that performs the operation to test. Return values are ignored after awaiting completion.
 @param options - Configuration options.
 @returns The memcheck result with leak detection, snapshots, and growth metrics.
 
@@ -58,7 +58,7 @@ console.log(result.leaked);
 ```
 */
 export default function memcheck(
-  scenario: () => Promise<void> | void,
+  scenario: () => unknown,
   options?: MemcheckOptions
 ): Promise<MemcheckResult>;
 
@@ -81,7 +81,7 @@ export function formatReport(result: MemcheckResult): string;
 /**
 Run memcheck and throw an error if a memory leak is detected.
 
-@param scenario - An async function that performs the operation to test.
+@param scenario - A synchronous or asynchronous function that performs the operation to test. Return values are ignored after awaiting completion.
 @param options - Configuration options.
 @returns The memcheck result if no leak is detected.
 @throws If a memory leak is detected.
@@ -96,6 +96,6 @@ await assertNoLeaks(async () => {
 ```
 */
 export function assertNoLeaks(
-  scenario: () => Promise<void> | void,
+  scenario: () => unknown,
   options?: MemcheckOptions
 ): Promise<MemcheckResult>;

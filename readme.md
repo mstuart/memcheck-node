@@ -57,9 +57,9 @@ Run a scenario function multiple times and detect memory leaks by monitoring hea
 
 #### scenario
 
-Type: `() => Promise<void> | void`
+Type: `() => unknown`
 
-A function that performs the operation to test.
+A synchronous or asynchronous function that performs the operation to test. The checker awaits each invocation and ignores its return value, so value-returning functions can be passed directly.
 
 #### options
 
