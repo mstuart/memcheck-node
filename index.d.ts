@@ -32,6 +32,7 @@ export interface MemcheckOptions {
   readonly gcBetweenIterations?: boolean;
   /**
 	Number of snapshot cycles to run. Must be a positive safe integer.
+	Three additional warmup invocations occur before the initial snapshot.
 	@default 5
 	*/
   readonly iterations?: number;

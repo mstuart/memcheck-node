@@ -70,6 +70,8 @@ Default: `5`
 
 Number of snapshot cycles to run. Must be a positive safe integer. Invalid values are rejected before the scenario runs.
 
+The checker first awaits three unmeasured warmup invocations, then takes the initial snapshot (iteration 0). It awaits one scenario invocation for each measured iteration, so the scenario runs `iterations + 3` times in total.
+
 ##### gcBetweenIterations
 
 Type: `boolean`\
