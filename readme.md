@@ -96,7 +96,7 @@ Maximum allowed heap growth as a finite non-negative decimal (0.1 = 10%). Invali
 
 Returns: `string`
 
-Format a memcheck result as a human-readable report.
+Format a memcheck result as a human-readable report. Readonly or frozen snapshot arrays are accepted without modification.
 
 ### `assertNoLeaks(scenario, options?)`
 

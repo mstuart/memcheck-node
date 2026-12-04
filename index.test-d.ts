@@ -50,6 +50,14 @@ expectType<Promise<MemcheckResult>>(assertNoLeaks(async () => ({ id: 1 })));
 
 // FormatReport returns a string
 expectType<string>(formatReport(result));
+const readonlyResult = {
+  growth: 0.25,
+  leaked: true,
+  snapshots: [
+    { iteration: 0, totalHeapSize: 2_000_000, usedHeapSize: 1_000_000 },
+  ],
+} as const;
+expectType<string>(formatReport(readonlyResult));
 
 // AssertNoLeaks returns Promise<MemcheckResult>
 expectType<Promise<MemcheckResult>>(

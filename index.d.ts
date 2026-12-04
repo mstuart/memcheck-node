@@ -66,7 +66,7 @@ export default function memcheck(
 /**
 Format a memcheck result as a human-readable report.
 
-@param result - The memcheck result to format.
+@param result - The memcheck result to format; snapshot arrays may be readonly.
 @returns A formatted report string.
 
 @example
@@ -77,7 +77,11 @@ const result = await memcheck(async () => {});
 console.log(formatReport(result));
 ```
 */
-export function formatReport(result: MemcheckResult): string;
+export function formatReport(
+  result: Omit<MemcheckResult, "snapshots"> & {
+    readonly snapshots: readonly Snapshot[];
+  }
+): string;
 
 /**
 Run memcheck and throw an error if a memory leak is detected.
