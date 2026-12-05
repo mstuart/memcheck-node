@@ -86,6 +86,9 @@ Default: `0.1`
 
 Maximum allowed heap growth as a finite non-negative decimal (0.1 = 10%). Invalid values are rejected before the scenario runs.
 
+A leak is reported only when growth exceeds this threshold (equality is
+allowed) and used heap increases in more than half of the measured intervals.
+
 #### Return value
 
 - `leaked` — `true` if a memory leak was detected

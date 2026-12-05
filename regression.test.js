@@ -82,6 +82,28 @@ test.serial(
   }
 );
 
+test.serial(
+  "growth at the allowed threshold is clean, but above it leaks",
+  async (t) => {
+    const options = {
+      allowedGrowth: 0.25,
+      gcBetweenIterations: false,
+      iterations: 2,
+    };
+    await withHeapSizes([100, 110, 125], async () => {
+      const result = await assertNoLeaks(() => undefined, options);
+      t.is(result.growth, 0.25);
+      t.false(result.leaked);
+    });
+
+    await withHeapSizes([100, 110, 126], async () => {
+      const result = await memcheck(() => undefined, options);
+      t.is(result.growth, 0.26);
+      t.true(result.leaked);
+    });
+  }
+);
+
 test("rejects invalid iteration counts before running a scenario", async (t) => {
   await Promise.all(
     [
