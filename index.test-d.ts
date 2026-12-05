@@ -1,10 +1,6 @@
 import { expectError, expectType } from "tsd";
-import memcheck, {
-  assertNoLeaks,
-  formatReport,
-  type MemcheckResult,
-  type Snapshot,
-} from "./index.js";
+import type { MemcheckResult, Snapshot } from "./index.js";
+import memcheck, { assertNoLeaks, formatReport } from "./index.js";
 
 // Memcheck returns Promise<MemcheckResult>
 const result = await memcheck(async () => {
