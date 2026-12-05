@@ -1,19 +1,51 @@
 <div align="center">
-  <img src="docs/assets/logo.svg" alt="memcheck-node — Automated memory leak regression testing for Node.js" width="720">
+  <img
+    src="docs/assets/logo.svg"
+    alt="memcheck-node — Automated memory leak regression testing for Node.js"
+    width="720"
+  >
 </div>
 
-<p align="center"><strong>Automated memory leak regression testing for Node.js</strong></p>
+<p align="center">
+  <strong>Automated memory leak regression testing for Node.js</strong>
+</p>
 
 <p align="center">
-  <a href="https://github.com/mstuart/memcheck-node/actions/workflows/main.yml"><img src="https://github.com/mstuart/memcheck-node/actions/workflows/main.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <a href="https://www.npmjs.com/package/memcheck-node"><img src="https://img.shields.io/npm/v/memcheck-node?label=npm" alt="npm"></a>
-  <img src="https://img.shields.io/badge/node-%E2%89%A522-339933.svg" alt="Node 22+">
-  <a href="https://deepwiki.com/mstuart/memcheck-node"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
-  <a href="https://socket.dev/npm/package/memcheck-node"><img src="https://socket.dev/api/badge/npm/package/memcheck-node" alt="Socket"></a>
+  <a href="https://github.com/mstuart/memcheck-node/actions/workflows/main.yml"
+    ><img
+      src="https://github.com/mstuart/memcheck-node/actions/workflows/main.yml/badge.svg"
+      alt="CI"
+    ></a
+  >
+  <a href="LICENSE"
+    ><img
+      src="https://img.shields.io/badge/license-MIT-blue.svg"
+      alt="License: MIT"
+    ></a
+  >
+  <a href="https://www.npmjs.com/package/memcheck-node"
+    ><img
+      src="https://img.shields.io/npm/v/memcheck-node?label=npm"
+      alt="npm"
+    ></a
+  >
+  <img
+    src="https://img.shields.io/badge/node-%E2%89%A522-339933.svg"
+    alt="Node 22+"
+  >
+  <a href="https://deepwiki.com/mstuart/memcheck-node"
+    ><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a
+  >
+  <a href="https://socket.dev/npm/package/memcheck-node"
+    ><img
+      src="https://socket.dev/api/badge/npm/package/memcheck-node"
+      alt="Socket"
+    ></a
+  >
 </p>
 
 ---
+
 ## Install
 
 ```sh
@@ -23,17 +55,20 @@ npm install memcheck-node
 ## Usage
 
 ```js
-import memcheck, {assertNoLeaks, formatReport} from 'memcheck-node';
+import memcheck, { assertNoLeaks, formatReport } from "memcheck-node";
 
 // Check a scenario for memory leaks
-const result = await memcheck(async () => {
-	// Your scenario: e.g., handle an HTTP request
-	const data = processRequest({id: 1});
-	return data;
-}, {
-	iterations: 5,
-	allowedGrowth: 0.1, // Allow up to 10% heap growth
-});
+const result = await memcheck(
+  async () => {
+    // Your scenario: e.g., handle an HTTP request
+    const data = processRequest({ id: 1 });
+    return data;
+  },
+  {
+    iterations: 5,
+    allowedGrowth: 0.1, // Allow up to 10% heap growth
+  }
+);
 
 console.log(result.leaked);
 // => false
@@ -42,8 +77,8 @@ console.log(formatReport(result));
 
 // Or use assertNoLeaks in your tests
 await assertNoLeaks(async () => {
-	// This will throw if a leak is detected
-	processRequest({id: 1});
+  // This will throw if a leak is detected
+  processRequest({ id: 1 });
 });
 ```
 
