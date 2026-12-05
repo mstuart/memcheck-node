@@ -21,6 +21,7 @@ export interface MemcheckResult {
 export interface MemcheckOptions {
   /**
 	Maximum allowed heap growth as a finite non-negative decimal (e.g., 0.1 = 10%).
+	Growth equal to this threshold is allowed; a leak also requires a growing majority of measured intervals.
 	@default 0.1
 	*/
   readonly allowedGrowth?: number;
