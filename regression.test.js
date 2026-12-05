@@ -2,10 +2,11 @@ import v8 from "node:v8";
 import test from "ava";
 import memcheck, { assertNoLeaks } from "./index.js";
 
-async function withHeapSizes(sizes, callback) {
+async function withHeapSizes(sizes, callback, onSnapshot = () => undefined) {
   const original = v8.getHeapStatistics;
   let index = 0;
   v8.getHeapStatistics = () => {
+    onSnapshot();
     const usedHeapSize = sizes[index];
     index += 1;
     return { total_heap_size: 1000, used_heap_size: usedHeapSize };
@@ -26,6 +27,32 @@ test.serial("detects growth in a single measured interval", async (t) => {
     t.is(result.growth, 1);
     t.true(result.leaked);
   });
+});
+
+test.serial("warmup calls precede the initial measured snapshot", async (t) => {
+  let completed = 0;
+  const completedAtSnapshot = [];
+  await withHeapSizes(
+    [100, 110, 120],
+    async () => {
+      const result = await memcheck(
+        async () => {
+          const previous = completed;
+          await Promise.resolve();
+          t.is(completed, previous);
+          completed += 1;
+        },
+        { gcBetweenIterations: false, iterations: 2 }
+      );
+      t.is(completed, 5);
+      t.deepEqual(
+        result.snapshots.map((snapshot) => snapshot.iteration),
+        [0, 1, 2]
+      );
+    },
+    () => completedAtSnapshot.push(completed)
+  );
+  t.deepEqual(completedAtSnapshot, [3, 4, 5]);
 });
 
 test.serial("detects a growing majority of measured intervals", async (t) => {
@@ -51,6 +78,28 @@ test.serial(
         iterations: 2,
       });
       t.false(result.leaked);
+    });
+  }
+);
+
+test.serial(
+  "growth at the allowed threshold is clean, but above it leaks",
+  async (t) => {
+    const options = {
+      allowedGrowth: 0.25,
+      gcBetweenIterations: false,
+      iterations: 2,
+    };
+    await withHeapSizes([100, 110, 125], async () => {
+      const result = await assertNoLeaks(() => undefined, options);
+      t.is(result.growth, 0.25);
+      t.false(result.leaked);
+    });
+
+    await withHeapSizes([100, 110, 126], async () => {
+      const result = await memcheck(() => undefined, options);
+      t.is(result.growth, 0.26);
+      t.true(result.leaked);
     });
   }
 );

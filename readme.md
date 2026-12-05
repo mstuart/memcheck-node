@@ -57,9 +57,9 @@ Run a scenario function multiple times and detect memory leaks by monitoring hea
 
 #### scenario
 
-Type: `() => Promise<void> | void`
+Type: `() => unknown`
 
-A function that performs the operation to test.
+A synchronous or asynchronous function that performs the operation to test. The checker awaits each invocation and ignores its return value, so value-returning functions can be passed directly.
 
 #### options
 
@@ -69,6 +69,8 @@ Type: `number`\
 Default: `5`
 
 Number of snapshot cycles to run. Must be a positive safe integer. Invalid values are rejected before the scenario runs.
+
+The checker first awaits three unmeasured warmup invocations, then takes the initial snapshot (iteration 0). It awaits one scenario invocation for each measured iteration, so the scenario runs `iterations + 3` times in total.
 
 ##### gcBetweenIterations
 
@@ -84,6 +86,9 @@ Default: `0.1`
 
 Maximum allowed heap growth as a finite non-negative decimal (0.1 = 10%). Invalid values are rejected before the scenario runs.
 
+A leak is reported only when growth exceeds this threshold (equality is
+allowed) and used heap increases in more than half of the measured intervals.
+
 #### Return value
 
 - `leaked` — `true` if a memory leak was detected
@@ -94,7 +99,7 @@ Maximum allowed heap growth as a finite non-negative decimal (0.1 = 10%). Invali
 
 Returns: `string`
 
-Format a memcheck result as a human-readable report.
+Format a memcheck result as a human-readable report. Readonly or frozen snapshot arrays are accepted without modification.
 
 ### `assertNoLeaks(scenario, options?)`
 

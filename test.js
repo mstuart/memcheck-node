@@ -174,6 +174,30 @@ test("formatReport shows LEAK DETECTED for leaked result", (t) => {
   t.true(report.includes("LEAK DETECTED"));
 });
 
+test("formatReport supports frozen snapshot arrays without modifying them", (t) => {
+  const result = Object.freeze({
+    growth: 0.25,
+    leaked: true,
+    snapshots: Object.freeze([
+      Object.freeze({
+        iteration: 0,
+        totalHeapSize: 2_097_152,
+        usedHeapSize: 1_048_576,
+      }),
+      Object.freeze({
+        iteration: 1,
+        totalHeapSize: 2_097_152,
+        usedHeapSize: 1_310_720,
+      }),
+    ]),
+  });
+
+  const report = formatReport(result);
+  t.true(report.includes("Growth: 25.00%"));
+  t.true(report.includes("Iteration 0: 1.00 MB used heap"));
+  t.true(report.includes("Iteration 1: 1.25 MB used heap"));
+});
+
 // AssertNoLeaks
 
 test("assertNoLeaks does not throw for clean scenario", async (t) => {

@@ -21,6 +21,7 @@ export interface MemcheckResult {
 export interface MemcheckOptions {
   /**
 	Maximum allowed heap growth as a finite non-negative decimal (e.g., 0.1 = 10%).
+	Growth equal to this threshold is allowed; a leak also requires a growing majority of measured intervals.
 	@default 0.1
 	*/
   readonly allowedGrowth?: number;
@@ -32,6 +33,7 @@ export interface MemcheckOptions {
   readonly gcBetweenIterations?: boolean;
   /**
 	Number of snapshot cycles to run. Must be a positive safe integer.
+	Three additional warmup invocations occur before the initial snapshot.
 	@default 5
 	*/
   readonly iterations?: number;
@@ -40,7 +42,7 @@ export interface MemcheckOptions {
 /**
 Run a scenario function multiple times and detect memory leaks by monitoring heap growth.
 
-@param scenario - An async function that performs the operation to test.
+@param scenario - A synchronous or asynchronous function that performs the operation to test. Return values are ignored after awaiting completion.
 @param options - Configuration options.
 @returns The memcheck result with leak detection, snapshots, and growth metrics.
 
@@ -58,14 +60,14 @@ console.log(result.leaked);
 ```
 */
 export default function memcheck(
-  scenario: () => Promise<void> | void,
+  scenario: () => unknown,
   options?: MemcheckOptions
 ): Promise<MemcheckResult>;
 
 /**
 Format a memcheck result as a human-readable report.
 
-@param result - The memcheck result to format.
+@param result - The memcheck result to format; snapshot arrays may be readonly.
 @returns A formatted report string.
 
 @example
@@ -76,12 +78,16 @@ const result = await memcheck(async () => {});
 console.log(formatReport(result));
 ```
 */
-export function formatReport(result: MemcheckResult): string;
+export function formatReport(
+  result: Omit<MemcheckResult, "snapshots"> & {
+    readonly snapshots: readonly Snapshot[];
+  }
+): string;
 
 /**
 Run memcheck and throw an error if a memory leak is detected.
 
-@param scenario - An async function that performs the operation to test.
+@param scenario - A synchronous or asynchronous function that performs the operation to test. Return values are ignored after awaiting completion.
 @param options - Configuration options.
 @returns The memcheck result if no leak is detected.
 @throws If a memory leak is detected.
@@ -96,6 +102,6 @@ await assertNoLeaks(async () => {
 ```
 */
 export function assertNoLeaks(
-  scenario: () => Promise<void> | void,
+  scenario: () => unknown,
   options?: MemcheckOptions
 ): Promise<MemcheckResult>;
