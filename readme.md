@@ -96,6 +96,9 @@ Type: `() => unknown`
 
 A synchronous or asynchronous function that performs the operation to test. The checker awaits each invocation and ignores its return value, so value-returning functions can be passed directly.
 
+If a scenario throws or rejects during warmup or measurement, the check stops
+and rejects with the original error. This also applies to `assertNoLeaks`.
+
 #### options
 
 ##### iterations

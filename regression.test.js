@@ -55,6 +55,67 @@ test.serial("warmup calls precede the initial measured snapshot", async (t) => {
   t.deepEqual(completedAtSnapshot, [3, 4, 5]);
 });
 
+test.serial(
+  "memcheck stops immediately when a warmup scenario throws",
+  async (t) => {
+    const failure = new Error("warmup failed");
+    let calls = 0;
+    let snapshots = 0;
+    await withHeapSizes(
+      [100],
+      async () => {
+        const error = await t.throwsAsync(
+          memcheck(
+            () => {
+              calls += 1;
+              throw failure;
+            },
+            { gcBetweenIterations: false, iterations: 3 }
+          )
+        );
+        t.is(error, failure);
+      },
+      () => {
+        snapshots += 1;
+      }
+    );
+    t.is(calls, 1);
+    t.is(snapshots, 0);
+  }
+);
+
+test.serial(
+  "assertNoLeaks preserves an asynchronous scenario failure after warmup",
+  async (t) => {
+    const failure = new Error("measured scenario failed");
+    let calls = 0;
+    let snapshots = 0;
+    await withHeapSizes(
+      [100, 110],
+      async () => {
+        const error = await t.throwsAsync(
+          assertNoLeaks(
+            async () => {
+              calls += 1;
+              await Promise.resolve();
+              if (calls === 5) {
+                throw failure;
+              }
+            },
+            { gcBetweenIterations: false, iterations: 3 }
+          )
+        );
+        t.is(error, failure);
+      },
+      () => {
+        snapshots += 1;
+      }
+    );
+    t.is(calls, 5);
+    t.is(snapshots, 2);
+  }
+);
+
 test.serial("detects a growing majority of measured intervals", async (t) => {
   await withHeapSizes([100, 160, 150, 200], async () => {
     await t.throwsAsync(
