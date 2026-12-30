@@ -27,7 +27,7 @@ export interface MemcheckOptions {
   readonly allowedGrowth?: number;
 
   /**
-	Force garbage collection between iterations (requires `--expose-gc` or `global.gc` to be available).
+	Invoke garbage collection before the initial snapshot and after each measured scenario, before taking its snapshot. If `global.gc` is unavailable, collection is skipped.
 	@default true
 	*/
   readonly gcBetweenIterations?: boolean;

@@ -115,7 +115,10 @@ The checker first awaits three unmeasured warmup invocations, then takes the ini
 Type: `boolean`\
 Default: `true`
 
-Force garbage collection between iterations. Requires `--expose-gc` flag or `global.gc` to be available.
+When enabled, invoke garbage collection after warmup and after each measured
+scenario, immediately before taking its snapshot. Collection is skipped when
+`global.gc` is unavailable (for example, when Node was started without
+`--expose-gc`). Setting this option to `false` disables these explicit calls.
 
 ##### allowedGrowth
 

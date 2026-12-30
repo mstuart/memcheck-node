@@ -56,6 +56,71 @@ test.serial("warmup calls precede the initial measured snapshot", async (t) => {
 });
 
 test.serial(
+  "optional garbage collection precedes each measured snapshot",
+  async (t) => {
+    const originalGc = Object.getOwnPropertyDescriptor(globalThis, "gc");
+    const events = [];
+    Object.defineProperty(globalThis, "gc", {
+      configurable: true,
+      value: () => events.push("gc"),
+      writable: true,
+    });
+    try {
+      await withHeapSizes(
+        [100, 100, 100],
+        () => memcheck(() => events.push("scenario"), { iterations: 2 }),
+        () => events.push("snapshot")
+      );
+      t.deepEqual(events, [
+        "scenario",
+        "scenario",
+        "scenario",
+        "gc",
+        "snapshot",
+        "scenario",
+        "gc",
+        "snapshot",
+        "scenario",
+        "gc",
+        "snapshot",
+      ]);
+
+      events.length = 0;
+      await withHeapSizes(
+        [100, 100],
+        () =>
+          memcheck(() => events.push("scenario"), {
+            gcBetweenIterations: false,
+            iterations: 1,
+          }),
+        () => events.push("snapshot")
+      );
+      t.deepEqual(events, [
+        "scenario",
+        "scenario",
+        "scenario",
+        "snapshot",
+        "scenario",
+        "snapshot",
+      ]);
+
+      Reflect.deleteProperty(globalThis, "gc");
+      const result = await withHeapSizes([100, 100], () =>
+        memcheck(() => undefined, { iterations: 1 })
+      );
+      t.is(result.snapshots.length, 2);
+      t.false(result.leaked);
+    } finally {
+      if (originalGc) {
+        Object.defineProperty(globalThis, "gc", originalGc);
+      } else {
+        Reflect.deleteProperty(globalThis, "gc");
+      }
+    }
+  }
+);
+
+test.serial(
   "memcheck stops immediately when a warmup scenario throws",
   async (t) => {
     const failure = new Error("warmup failed");
